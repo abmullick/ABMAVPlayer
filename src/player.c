@@ -9685,7 +9685,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp) {
         }
         if(Inside(R_NEXT,x,y)){if(g_playlistCount)PlayIndex(GetNextPlaylistIndex());ReleaseCapture();return 0;}
         if(Inside(R_PREV,x,y)){if(g_playlistCount)PlayIndex(g_current>0?g_current-1:0);ReleaseCapture();return 0;}
-        if(g_drawerOpen&&Inside(R_SCAN,x,y)){g_drawerSettingsOpen=TRUE;g_receiverPopup=FALSE;UpdateLayout(hwnd);StartDiscovery();InvalidateRect(hwnd,&R_SIDEBAR,FALSE);ReleaseCapture();return 0;}
+        if(g_drawerOpen&&Inside(R_SCAN,x,y)){g_drawerSettingsOpen=TRUE;g_receiverPopup=TRUE;UpdateLayout(hwnd);StartDiscovery();InvalidateRect(hwnd,&R_SIDEBAR,FALSE);ReleaseCapture();return 0;}
         /* The receiver popup is painted over the quick-action area. Its hit
            test must run before shuffle/speed/recent hit tests, otherwise the
            first receiver rows are consumed by the controls underneath. */
