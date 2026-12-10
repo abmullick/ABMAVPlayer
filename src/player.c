@@ -4379,11 +4379,40 @@ static void ShowSubtitleTrackMenu(HWND owner){
         if(again)libvlc_track_description_list_release(again);
     }
 }
+static void CaptureStillFrame(HWND owner) {
+    if(!g_hasMedia||!g_player||g_current<0||g_current>=g_playlistCount||
+       !IsVideoPath(g_playlist[g_current])||PathIsURLW(g_playlist[g_current])) {
+        ABM_MessageBoxW(owner,L"Capture is available for a locally opened video file. Protected streaming content cannot be captured.",APP_NAME,MB_OK|MB_ICONINFORMATION);
+        return;
+    }
+    DWORD attrs=GetFileAttributesW(g_playlist[g_current]);
+    if(attrs==INVALID_FILE_ATTRIBUTES||(attrs&FILE_ATTRIBUTE_DIRECTORY)) {
+        ABM_MessageBoxW(owner,L"The current video file is not accessible locally.",APP_NAME,MB_OK|MB_ICONWARNING);
+        return;
+    }
+    OPENFILENAMEW ofn={0};
+    wchar_t path[PATH_CAP]=L"Video frame.png";
+    ofn.lStructSize=sizeof(ofn);ofn.hwndOwner=owner;
+    ofn.lpstrFile=path;ofn.nMaxFile=PATH_CAP;
+    ofn.lpstrFilter=L"PNG image (*.png)\0*.png\0JPEG image (*.jpg)\0*.jpg\0";
+    ofn.lpstrDefExt=L"png";ofn.lpstrTitle=L"Capture current video frame";
+    ofn.Flags=OFN_EXPLORER|OFN_PATHMUSTEXIST|OFN_OVERWRITEPROMPT|OFN_NOCHANGEDIR;
+    if(!GetSaveFileNameW(&ofn))return;
+    char utf8[PATH_CAP*4];
+    if(WideCharToMultiByte(CP_UTF8,0,path,-1,utf8,(int)sizeof(utf8),NULL,NULL)<=0||
+       libvlc_video_take_snapshot(g_player,0,utf8,0,0)!=0) {
+        ABM_MessageBoxW(owner,L"LibVLC could not capture the frame. Ensure the video is playing or paused on a visible frame, then try again.",APP_NAME,MB_OK|MB_ICONWARNING);
+        return;
+    }
+    SetStatus(L"Video frame captured successfully.");
+}
+
 static void ShowPlaybackContextMenu(HWND hwnd,int x,int y) {
     if(!g_hasMedia)return;
     ABMMenuItem items[160];wchar_t trackLabels[64][256];int count=0,trackCount=0;
 #define ABM_ADD(cmd,text,active) do{items[count++]=(ABMMenuItem){cmd,text,active,FALSE};}while(0)
 #define ABM_HEAD(text) do{items[count++]=(ABMMenuItem){0,text,FALSE,TRUE};}while(0)
+    ABM_ADD(23013,L"Capture still frame...",TRUE);
     ABM_ADD(23009,L"Home Theatre...",TRUE);
     ABM_ADD(23011,L"Media Library...",TRUE);
     ABM_ADD(23012,L"Set default player...",TRUE);
@@ -4451,7 +4480,8 @@ static void ShowPlaybackContextMenu(HWND hwnd,int x,int y) {
     int cmd=ABM_ShowMenu(hwnd,x,y,items,count);
 #undef ABM_ADD
 #undef ABM_HEAD
-    if(cmd==23011)ABM_MediaLibrary_Show(hwnd,MediaLibraryPlay);
+    if(cmd==23013)CaptureStillFrame(hwnd);
+    else if(cmd==23011)ABM_MediaLibrary_Show(hwnd,MediaLibraryPlay);
     else if(cmd==23012)ShellExecuteW(hwnd,L"open",L"ms-settings:defaultapps",NULL,NULL,SW_SHOWNORMAL);
     else if(cmd==23009){EnsureFavoritesInPlaylist();const wchar_t *paths[MAX_PLAYLIST];for(int i=0;i<g_playlistCount;i++)paths[i]=g_playlist[i];ABM_HomeTheatre_Show(hwnd,paths,g_playlistCount,PlayIndex);}
     else if(cmd==23007)ShowAdvancedSettingsAtPage(hwnd,4);
