@@ -1351,10 +1351,10 @@ static void UpdateLayout(HWND hwnd) {
     R_SIDEBAR=(RECT){drawerLeft,18,drawerLeft+side,drawerBottom};
     /* Collection-first drawer. Settings occupy a separate expandable region;
        all library controls are laid out below it with no negative offsets. */
-    int collectionTop=g_drawerSettingsOpen?438:82;
+    int collectionTop=g_drawerSettingsOpen?438:150;
     R_SETTINGS_BUTTON=(RECT){R_SIDEBAR.left+16,R_SIDEBAR.top+14,R_SIDEBAR.right-16,R_SIDEBAR.top+66};
     R_ADVANCED_SETTINGS_BUTTON=(RECT){R_SIDEBAR.left+16,R_SIDEBAR.top+310,R_SIDEBAR.left+212,R_SIDEBAR.top+350};
-    R_SCAN=(RECT){R_SIDEBAR.left+14,R_SIDEBAR.top+104,R_SIDEBAR.right-14,R_SIDEBAR.top+140};
+    R_SCAN=(RECT){R_SIDEBAR.left+14,R_SIDEBAR.top+78,R_SIDEBAR.right-14,R_SIDEBAR.top+136};
     R_RECEIVER=(RECT){R_SIDEBAR.left+14,R_SIDEBAR.top+148,R_SIDEBAR.right-14,R_SIDEBAR.top+188};
     R_SHUFFLE=(RECT){R_SIDEBAR.left+16,R_SIDEBAR.top+224,R_SIDEBAR.left+(R_SIDEBAR.right-R_SIDEBAR.left)/2-5,R_SIDEBAR.top+260};
     R_REPEAT=(RECT){R_SIDEBAR.left+(R_SIDEBAR.right-R_SIDEBAR.left)/2+5,R_SIDEBAR.top+224,R_SIDEBAR.right-16,R_SIDEBAR.top+260};
@@ -2213,7 +2213,7 @@ static void DrawUI(HDC dc,RECT client) {
     DrawLine(dc,fs.right-9,fs.bottom-7,fs.right-15,fs.bottom-7,C_TEXT,2);
 
     {
-    int collectionTop=g_drawerSettingsOpen?438:82;
+    int collectionTop=g_drawerSettingsOpen?438:150;
     RECT receiver=R_RECEIVER;
     int sel=(int)SendMessageW(g_renderers,CB_GETCURSEL,0,0);
     /* Timeline: a dedicated, readable seek row above the transport dock.
@@ -2309,19 +2309,37 @@ static void DrawUI(HDC dc,RECT client) {
     int accentX=R_SIDEBAR.left+18+(int)((g_visualPulse*2u)%(unsigned int)((R_SIDEBAR.right-R_SIDEBAR.left)-72));
     RECT accent={accentX,R_SIDEBAR.top+1,accentX+54,R_SIDEBAR.top+3};
     GradientRect(dc,accent,ABM_UI_COLOR_ACCENT,ABM_THEME_COLOR_66551F);
-    if(g_drawerSettingsOpen) {
-    RECT sideTitle={R_SIDEBAR.left+18,R_SIDEBAR.top+78,R_SIDEBAR.right-18,R_SIDEBAR.top+96};
-    Txt(dc,L"OUTPUT ROUTING",sideTitle,ABM_UI_COLOR_ACCENT_BRIGHT,g_smallFont,DT_LEFT|DT_VCENTER|DT_SINGLELINE);
+    /* Always-visible TV entry point. This is the existing discovery action,
+       moved out of the expandable routing controls so users can find it. */
     RECT scan=R_SCAN;
-    GradientRound(dc,scan,(g_hoverButton==HIT_SCAN)?ABM_UI_COLOR_ACCENT:ABM_THEME_COLOR_66551F,(g_hoverButton==HIT_SCAN)?ABM_UI_COLOR_ACCENT_BRIGHT:ABM_THEME_COLOR_55491F,12);
-    ABM_D2D_StrokeRound(&g_ui,(float)scan.left,(float)scan.top,(float)scan.right,(float)scan.bottom,12.0f,ABM_THEME_COLOR_8A783B,0.95f);
-    RECT scanIcon={scan.left+14,scan.top+8,scan.left+34,scan.bottom-8};
-    DrawLine(dc,scanIcon.left+2,scanIcon.top+8,scanIcon.left+2,scanIcon.bottom-7,ABM_THEME_COLOR_DCECFF,2);
-    DrawLine(dc,scanIcon.left+2,scanIcon.top+8,scanIcon.right-2,scanIcon.top+8,ABM_THEME_COLOR_DCECFF,2);
-    DrawLine(dc,scanIcon.right-2,scanIcon.top+8,scanIcon.right-2,scanIcon.bottom-7,ABM_THEME_COLOR_DCECFF,2);
-    RECT scanText={scan.left+42,scan.top+2,scan.right-10,scan.bottom-2};
-    Txt(dc,L"Discover devices",scanText,C_TEXT,g_font,DT_LEFT|DT_VCENTER|DT_SINGLELINE);
+    BOOL scanHot=(g_hoverButton==HIT_SCAN);
+    GradientRound(dc,scan,scanHot?ABM_UI_COLOR_ACCENT:ABM_THEME_COLOR_66551F,
+        scanHot?ABM_UI_COLOR_ACCENT_BRIGHT:ABM_THEME_COLOR_55491F,13);
+    ABM_D2D_StrokeRound(&g_ui,(float)scan.left,(float)scan.top,(float)scan.right,
+        (float)scan.bottom,13.0f,scanHot?ABM_UI_COLOR_ACCENT_BRIGHT:ABM_THEME_COLOR_8A783B,1.15f);
+    RECT scanIcon={scan.left+12,scan.top+8,scan.left+58,scan.bottom-8};
+    /* TV screen and stand, with a broadcast mark to make casting recognisable. */
+    DrawLine(dc,scanIcon.left+12,scanIcon.top+3,scanIcon.right-3,scanIcon.top+3,ABM_THEME_COLOR_FFFFFF,2);
+    DrawLine(dc,scanIcon.right-3,scanIcon.top+3,scanIcon.right-3,scanIcon.bottom-10,ABM_THEME_COLOR_FFFFFF,2);
+    DrawLine(dc,scanIcon.right-3,scanIcon.bottom-10,scanIcon.left+12,scanIcon.bottom-10,ABM_THEME_COLOR_FFFFFF,2);
+    DrawLine(dc,scanIcon.left+12,scanIcon.bottom-10,scanIcon.left+12,scanIcon.top+3,ABM_THEME_COLOR_FFFFFF,2);
+    DrawLine(dc,scanIcon.left+22,scanIcon.bottom-10,scanIcon.left+22,scanIcon.bottom-5,ABM_THEME_COLOR_FFFFFF,2);
+    DrawLine(dc,scanIcon.left+16,scanIcon.bottom-5,scanIcon.left+28,scanIcon.bottom-5,ABM_THEME_COLOR_FFFFFF,2);
+    DrawLine(dc,scanIcon.left+2,scanIcon.bottom-4,scanIcon.left+7,scanIcon.bottom-4,ABM_UI_COLOR_ACCENT_BRIGHT,2);
+    DrawLine(dc,scanIcon.left+2,scanIcon.bottom-4,scanIcon.left+2,scanIcon.bottom-9,ABM_UI_COLOR_ACCENT_BRIGHT,2);
+    DrawLine(dc,scanIcon.left+2,scanIcon.bottom-4,scanIcon.left+10,scanIcon.bottom-12,ABM_UI_COLOR_ACCENT_BRIGHT,2);
+    RECT scanTitle={scan.left+70,scan.top+7,scan.right-12,scan.top+31};
+    Txt(dc,L"Connect to TV",scanTitle,ABM_THEME_COLOR_FFFFFF,g_font,DT_LEFT|DT_VCENTER|DT_SINGLELINE);
+    wchar_t scanSubtitle[256]=L"Discover Smart TVs · Google Cast / DLNA";
+    if(sel>0){
+        wchar_t selectedName[192]=L"";
+        SendMessageW(g_renderers,CB_GETLBTEXT,(WPARAM)sel,(LPARAM)selectedName);
+        StringCchPrintfW(scanSubtitle,_countof(scanSubtitle),L"Selected: %s · click to switch",selectedName);
+    }
+    RECT scanSub={scan.left+70,scan.top+30,scan.right-12,scan.bottom-5};
+    Txt(dc,scanSubtitle,scanSub,ABM_THEME_COLOR_F4D77A,g_smallFont,DT_LEFT|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS);
 
+    if(g_drawerSettingsOpen) {
     /* Fully custom Direct2D output selector. */
     COLORREF receiverFill=g_receiverPopup?ABM_THEME_COLOR_2A2D32:ABM_THEME_COLOR_1E2024; (void)receiverFill;
     Panel(dc,receiver,g_receiverPopup?ABM_THEME_COLOR_55491F:ABM_UI_COLOR_SURFACE_RAISED,g_receiverPopup?ABM_THEME_COLOR_8A783B:ABM_UI_COLOR_BORDER,12);
@@ -9667,7 +9685,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp) {
         }
         if(Inside(R_NEXT,x,y)){if(g_playlistCount)PlayIndex(GetNextPlaylistIndex());ReleaseCapture();return 0;}
         if(Inside(R_PREV,x,y)){if(g_playlistCount)PlayIndex(g_current>0?g_current-1:0);ReleaseCapture();return 0;}
-        if(g_drawerOpen&&g_drawerSettingsOpen&&Inside(R_SCAN,x,y)){StartDiscovery();ReleaseCapture();return 0;}
+        if(g_drawerOpen&&Inside(R_SCAN,x,y)){g_drawerSettingsOpen=TRUE;g_receiverPopup=FALSE;UpdateLayout(hwnd);StartDiscovery();InvalidateRect(hwnd,&R_SIDEBAR,FALSE);ReleaseCapture();return 0;}
         /* The receiver popup is painted over the quick-action area. Its hit
            test must run before shuffle/speed/recent hit tests, otherwise the
            first receiver rows are consumed by the controls underneath. */
