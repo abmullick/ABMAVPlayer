@@ -2313,10 +2313,10 @@ static void DrawUI(HDC dc,RECT client) {
        moved out of the expandable routing controls so users can find it. */
     RECT scan=R_SCAN;
     BOOL scanHot=(g_hoverButton==HIT_SCAN);
-    GradientRound(dc,scan,scanHot?ABM_UI_COLOR_ACCENT:ABM_THEME_COLOR_66551F,
-        scanHot?ABM_UI_COLOR_ACCENT_BRIGHT:ABM_THEME_COLOR_55491F,13);
+    GradientRound(dc,scan,scanHot?ABM_UI_COLOR_SURFACE_INTERACTIVE:ABM_UI_COLOR_SURFACE_CARD,
+        scanHot?ABM_UI_COLOR_SURFACE_INTERACTIVE:ABM_UI_COLOR_SURFACE_NAVIGATION,13);
     ABM_D2D_StrokeRound(&g_ui,(float)scan.left,(float)scan.top,(float)scan.right,
-        (float)scan.bottom,13.0f,scanHot?ABM_UI_COLOR_ACCENT_BRIGHT:ABM_THEME_COLOR_8A783B,1.15f);
+        (float)scan.bottom,13.0f,ABM_UI_COLOR_ACCENT,1.15f);
     RECT scanIcon={scan.left+12,scan.top+8,scan.left+58,scan.bottom-8};
     /* TV screen and stand, with a broadcast mark to make casting recognisable. */
     DrawLine(dc,scanIcon.left+12,scanIcon.top+3,scanIcon.right-3,scanIcon.top+3,ABM_THEME_COLOR_FFFFFF,2);
@@ -2325,11 +2325,11 @@ static void DrawUI(HDC dc,RECT client) {
     DrawLine(dc,scanIcon.left+12,scanIcon.bottom-10,scanIcon.left+12,scanIcon.top+3,ABM_THEME_COLOR_FFFFFF,2);
     DrawLine(dc,scanIcon.left+22,scanIcon.bottom-10,scanIcon.left+22,scanIcon.bottom-5,ABM_THEME_COLOR_FFFFFF,2);
     DrawLine(dc,scanIcon.left+16,scanIcon.bottom-5,scanIcon.left+28,scanIcon.bottom-5,ABM_THEME_COLOR_FFFFFF,2);
-    DrawLine(dc,scanIcon.left+2,scanIcon.bottom-4,scanIcon.left+7,scanIcon.bottom-4,ABM_UI_COLOR_ACCENT_BRIGHT,2);
-    DrawLine(dc,scanIcon.left+2,scanIcon.bottom-4,scanIcon.left+2,scanIcon.bottom-9,ABM_UI_COLOR_ACCENT_BRIGHT,2);
-    DrawLine(dc,scanIcon.left+2,scanIcon.bottom-4,scanIcon.left+10,scanIcon.bottom-12,ABM_UI_COLOR_ACCENT_BRIGHT,2);
+    DrawLine(dc,scanIcon.left+2,scanIcon.bottom-4,scanIcon.left+7,scanIcon.bottom-4,ABM_UI_COLOR_ACCENT,2);
+    DrawLine(dc,scanIcon.left+2,scanIcon.bottom-4,scanIcon.left+2,scanIcon.bottom-9,ABM_UI_COLOR_ACCENT,2);
+    DrawLine(dc,scanIcon.left+2,scanIcon.bottom-4,scanIcon.left+10,scanIcon.bottom-12,ABM_UI_COLOR_ACCENT,2);
     RECT scanTitle={scan.left+70,scan.top+7,scan.right-12,scan.top+31};
-    Txt(dc,L"Connect to TV",scanTitle,ABM_THEME_COLOR_FFFFFF,g_font,DT_LEFT|DT_VCENTER|DT_SINGLELINE);
+    Txt(dc,L"Connect to TV",scanTitle,ABM_UI_COLOR_TEXT,g_font,DT_LEFT|DT_VCENTER|DT_SINGLELINE);
     wchar_t scanSubtitle[256]=L"Discover Smart TVs · Google Cast / DLNA";
     if(sel>0){
         wchar_t selectedName[192]=L"";
@@ -2337,7 +2337,7 @@ static void DrawUI(HDC dc,RECT client) {
         StringCchPrintfW(scanSubtitle,_countof(scanSubtitle),L"Selected: %s · click to switch",selectedName);
     }
     RECT scanSub={scan.left+70,scan.top+30,scan.right-12,scan.bottom-5};
-    Txt(dc,scanSubtitle,scanSub,ABM_UI_COLOR_ACCENT_BRIGHT,g_smallFont,DT_LEFT|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS);
+    Txt(dc,scanSubtitle,scanSub,ABM_UI_COLOR_TEXT_SECONDARY,g_smallFont,DT_LEFT|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS);
 
     if(g_drawerSettingsOpen) {
     /* Fully custom Direct2D output selector. */
