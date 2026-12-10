@@ -2337,7 +2337,7 @@ static void DrawUI(HDC dc,RECT client) {
         StringCchPrintfW(scanSubtitle,_countof(scanSubtitle),L"Selected: %s · click to switch",selectedName);
     }
     RECT scanSub={scan.left+70,scan.top+30,scan.right-12,scan.bottom-5};
-    Txt(dc,scanSubtitle,scanSub,ABM_THEME_COLOR_F4D77A,g_smallFont,DT_LEFT|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS);
+    Txt(dc,scanSubtitle,scanSub,ABM_UI_COLOR_ACCENT_BRIGHT,g_smallFont,DT_LEFT|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS);
 
     if(g_drawerSettingsOpen) {
     /* Fully custom Direct2D output selector. */
